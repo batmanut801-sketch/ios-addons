@@ -1,0 +1,51 @@
+# Fast Mac Runner addon
+#
+# What it fixes: jobs on `runs-on: macos-15` (the arm64 macOS runner) can sit in the queue
+# for 15 minutes and then get cancelled when GitHub has no free arm64 runner.
+# `macos-15-intel` is a separate, quieter pool. It starts in seconds and still builds
+# arm64 iOS apps and dylibs with `xcrun -sdk iphoneos clang -arch arm64` or xcodebuild.
+#
+# Tested in:
+# - batmanut801-sketch/adblocker (unsiged arm64 dylib, started in 11 seconds)
+# - AdScan (arm64 IPA on macos-15-intel after two macos-15 runs expired in the queue)
+#
+# Tips:
+# - Do not add an "Select Xcode" step with a fixed path like /Applications/Xcode_26.2.app.
+#   The image may not have that exact Xcode. Use the default, or print it with xcodebuild -version.
+# - Use macos-15-intel for x86_64 binaries directly. For iOS arm64, keep -arch arm64.
+
+name: Build unsigned iOS app
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project StarterApp.xcodeproj \
+            -scheme StarterApp \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
