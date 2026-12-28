@@ -15,5 +15,5 @@ The "fix file import" toggle in some signers installs a small plugin that hooks 
 ## Tested in
 
 - PrivacyLens (batmanut801-sketch/privacylens)
-- AdScan ipa-5 and up (batmanut801-sketch/adscan)
+- AdScan 1.0.7 and up (batmanut801-sketch/adscan)
 - Entitle 1.0.0 (batmanut801-sketch/entitle)
